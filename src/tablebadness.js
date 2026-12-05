@@ -33,7 +33,8 @@
     emergencyCost: 2,   // E
     fragEm: 12,         // m0: comfortable measure for long text (em)
     fragCost: 0,        // phi (off by default: double-counted line cost and hurt narrow tables in dev + blind review; ablation kept)
-    rowWeight: 2,       // lambda: cost of one line-height of table height
+    rowWeight: 10,      // lambda: cost of one line-height of table height (2 before 2026-12; raised to fit a person's blind picks
+                        //   on the Gold corpus: compact tables were preferred over keeping every short label whole)
     scanSkew: 0.5,      // sigma: column header lines cost 1+sigma, row header lines 1-sigma
     roles: true,        // use header roles at all
     rowHeader: false,   // caller declares the first logical body column as row headers
@@ -42,10 +43,12 @@
     maxCandidates: 160, // per-column static candidate cap (quantised up beyond it)
     eventsPerCell: 4,   // look-ahead steps per spanning cell
     termWords: 4,       // a cell with at most this many words is a term: breaking inside its words costs A
-    termFloorEm: 16,    // ...and its min-content is a hard floor (up to this width; longer tokens may still be split)
+    termFloorEm: 0,     // ...and its min-content is a hard floor up to this width (16 before 2026-12; 0 = terms may be split
+                        //   when the space is better spent elsewhere, which the human picks preferred; breaking them still costs A)
     cutMoves: true,     // joint moves that lower a row whose height is set by several tied cells
     scroll: true,       // allow horizontal scroll below the comfort width
-    scrollRate: 80,     // rho: scrolling a full viewport costs rho per row (calibrated on dev: matches the browser scroll rate)
+    scrollRate: 20,     // rho: scrolling a full viewport costs rho per row (80 before 2026-12, calibrated on the earlier dev set;
+                        //   lowered to fit the Gold-corpus human picks, see visual-corpus/gold/human)
   };
 
   // ---------------------------------------------------------------------------

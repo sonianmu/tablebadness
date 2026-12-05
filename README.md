@@ -27,7 +27,7 @@ Prediction matches Chromium in **99.8% of 31,220** random-width samples.
 **Loss.** For each cell: `α(role) · [(lines−1) + A·(intra-token + intra-word-in-a-term breaks) + E·emergency]`. For the whole table: `λ · height / line-height`.
 
 - **Scan axis.** A column header is scanned across, so a line break stacks its text against the scan: α = 1+σ. A row header is scanned down, so a break follows the scan: α = 1−σ. This one principle replaces separate header rules. Row headers wrap "for free" only where the longest path already has vertical slack.
-- **Terms.** A term is a short cell such as a label, ID or header word (≤ 4 words). It is never split mid-word by choice: its min-content width is a hard floor.
+- **Terms.** A term is a short cell such as a label, ID or header word (≤ 4 words). Splitting it mid-word costs A per break. Its min-content width used to be a hard floor; since 2026-12 it is not (`termFloorEm: 0`), see *Human-tuned defaults*.
 
 **Solver.** The solver is an event-driven marginal-utility path that widens one column at a time. The candidate widths for a column are the staircase steps of the cells covering it; for a spanning cell this is its next step minus its current width. It also has:
 
@@ -36,7 +36,17 @@ Prediction matches Chromium in **99.8% of 31,220** random-width samples.
 
 The path is built once, every column width is monotone in the available width, and a resize is a binary search on the path.
 
-**Scrolling.** The *comfort width* D is the narrowest point of the path below which widening still buys more than scrolling costs. The table scrolls only when W < D, so column widths stay monotone. The scroll rate was calibrated on the dev set to the browser's own scroll rate (13.6% browser vs 14.5% ours).
+**Scrolling.** The *comfort width* D is the narrowest point of the path below which widening still buys more than scrolling costs. The table scrolls only when W < D, so column widths stay monotone. The scroll rate was first calibrated on the dev set to the browser's own scroll rate (13.6% browser vs 14.5% ours); since 2026-12 it is lower, see below.
+
+**Human-tuned defaults (2026-12).** One person picked the best layout blind in all 60 scenarios of the [Gold corpus](visual-corpus/gold/README.md) (`visual-corpus/gold/human/`). The Table Badness cost was then scored against those picks (`visual-corpus/gold/tools/human-fit.mjs`). The parameters were fitted on research + validation (40 scenarios) only.
+
+| | λ `rowWeight` | ρ `scrollRate` | term floor `termFloorEm` | pair agreement dev | pair agreement holdout | layout nearest to the pick (holdout) |
+|---|---|---|---|---|---|---|
+| before | 2 | 80 | 16 em | 0.71 | 0.46 | 4/18 |
+| now | 10 | 20 | 0 | 0.86 | 0.90 | 6/18 |
+| blind model reviewers (reference) | | | | 0.79 | 0.81 | |
+
+The person preferred compact tables with a comfortable measure for the long-text column, and accepted short labels such as names, departments or clause numbers being broken to get them. The model reviewers penalised exactly that. This is one person's single pass. The holdout figures were seen while comparing a handful of configurations, so they are slightly optimistic.
 
 `tb2-ls` is an optional per-width refinement: local search on the same objective. It is better per width but not monotone across widths.
 
