@@ -1,0 +1,235 @@
+<title>表格布局盲选</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f5f4ef;--panel:#fffefa;--ink:#1d232b;--muted:#5d6672;--line:#e1ded4;--accent:#2f5d8a;--accent-soft:#e3ebf4;
+--best:#9a6a00;--best-soft:#fbefcf;--good:#2e6b3f;--good-soft:#e2f1e5;--bad:#a23b2c;--bad-soft:#f8e3df;--chip:#eeece5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181c;--panel:#1d2126;--ink:#e7e9ec;--muted:#a3abb5;--line:#30363d;--accent:#8db7e3;--accent-soft:#22313f;
+--best:#f0c35a;--best-soft:#3a3020;--good:#8fd3a0;--good-soft:#1f3326;--bad:#f09a8c;--bad-soft:#3b2421;--chip:#262b31;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15181c;--panel:#1d2126;--ink:#e7e9ec;--muted:#a3abb5;--line:#30363d;--accent:#8db7e3;--accent-soft:#22313f;
+--best:#f0c35a;--best-soft:#3a3020;--good:#8fd3a0;--good-soft:#1f3326;--bad:#f09a8c;--bad-soft:#3b2421;--chip:#262b31;color-scheme:dark}
+*{box-sizing:border-box}.spec *{box-sizing:content-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"PingFang SC","Hiragino Sans",sans-serif;margin:0}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.top h1{font-size:15px;margin:0;font-weight:650}
+.prog{flex:1;min-width:140px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.prog i{flex:1;height:6px;background:var(--chip);border-radius:3px;overflow:hidden;max-width:260px}.prog i b{display:block;height:100%;background:var(--accent)}
+select,button,textarea{font:inherit;color:var(--ink)}
+select{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);max-width:100%}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+main{padding-block:18px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.head h2{font-size:21px;margin:0 0 4px;text-wrap:balance}
+.cond{color:var(--muted);font-size:13px;margin:0 0 6px}
+.cond b{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:10px 0 14px;font-size:13px;color:var(--muted)}
+.tools label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.grid{display:grid;gap:14px;align-items:start}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.card.best{border-color:var(--best);box-shadow:0 0 0 3px var(--best-soft)}.card.good{border-color:var(--good)}.card.bad{border-color:var(--bad);opacity:.8}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.letter{font:700 20px/1 ui-monospace,"SF Mono",Menlo,monospace;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:var(--chip)}
+.card.best .letter{background:var(--best-soft);color:var(--best)}
+.facts{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.spec{background:#fff;color:#17202b;border-radius:6px;padding:10px;overflow-x:auto;border:1px solid var(--line)}
+.vp{outline:1px dashed #e0465f;outline-offset:0}
+.vp.clip{overflow:hidden}
+.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.acts button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 12px;cursor:pointer;font-size:13px}
+.acts button.on.b{background:var(--best-soft);border-color:var(--best);color:var(--best);font-weight:600}
+.acts button.on.g{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:600}
+.acts button.on.x{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);font-weight:600}
+.reveal{margin-top:8px;font-size:12.5px;padding:7px 9px;border-radius:6px;background:var(--chip)}
+.reveal b{font-weight:600}
+.foot{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;max-width:760px}
+.foot .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:var(--bg)}
+.status{font-size:12.5px;color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.verdict{border-left:3px solid var(--accent);padding:6px 10px;font-size:13px;background:var(--accent-soft);border-radius:0 6px 6px 0}
+/*TABLE_CSS*/
+</style>
+<div class="top">
+  <h1>表格布局盲选</h1>
+  <select id="sel" aria-label="场景"></select>
+  <label class="status"><input type="checkbox" id="todo"> 只看未选</label>
+  <div class="prog"><span id="pn">0 / 60</span><i><b id="pb" style="width:0"></b></i></div>
+  <span class="status" id="store">正在连接存储…</span>
+  <button class="btn" id="export">导出我的选择</button>
+</div>
+<main>
+  <div class="head"><h2 id="title"></h2><p class="cond" id="cond"></p></div>
+  <p class="hint">每张卡片只有列宽不同。来源和模型结论都已隐藏，保存之后才显示。粉色虚线框是可用宽度。</p>
+  <div class="tools">
+    <label><input type="checkbox" id="clip"> 只显示首屏（裁到虚线框）</label>
+    <label>每行 <select id="cols"><option value="auto">自动</option><option value="1">1 个</option><option value="2">2 个</option><option value="3">3 个</option></select></label>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">
+    <div class="row">
+      <span class="status">整体判断：</span>
+      <button class="btn" data-v="pick" id="vpick">选了一个最好的</button>
+      <button class="btn" data-v="tie">有几个一样好，难分高下</button>
+      <button class="btn" data-v="none">都不够好</button>
+    </div>
+    <textarea id="note" placeholder="可选：为什么？比如哪一列应该更宽、哪里断行不自然…"></textarea>
+    <div class="row">
+      <button class="btn pri" id="save">保存并下一个</button>
+      <button class="btn" id="prev">上一个</button>
+      <button class="btn" id="skip">跳过</button>
+      <span class="status" id="msg"></span>
+    </div>
+    <div id="model"></div>
+  </div>
+</main>
+<script>
+/*DATA*/
+const D = window.PICK, $ = s => document.querySelector(s);
+const L = i => String.fromCharCode(65 + i);
+const key = id => id.replace(/[^A-Za-z0-9_-]/g, '_');
+let db = null, picks = {}, cur = 0, st = null;
+const fresh = () => ({ best: null, good: [], bad: [], verdict: null, note: '' });
+
+// ---- storage: shared db (so Claude can read the choices), localStorage as a per-browser fallback ----
+const ls = { get() { try { return JSON.parse(localStorage.getItem('gold-pick') || '{}'); } catch { return {}; } },
+  set(v) { try { localStorage.setItem('gold-pick', JSON.stringify(v)); } catch {} } };
+picks = ls.get();
+(async () => {
+  const timer = setTimeout(() => { if (!db) $('#store').textContent = '仅保存在本浏览器'; }, 10000);
+  try {
+    db = await claude.use('db');
+    if (!db) { $('#store').textContent = '仅保存在本浏览器'; return; }
+    let first = true;
+    db.collection('picks').onSnapshot(async snap => {
+      clearTimeout(timer);
+      const remote = new Set();
+      for (const d of snap.docs) { const v = d.data(); if (v && v.id) { remote.add(v.id); if (!picks[v.id] || (picks[v.id].at || '') <= (v.at || '')) picks[v.id] = v; } }
+      if (first) { first = false;
+        // choices saved only in this browser (e.g. while sync was unavailable) are uploaded once
+        const local = Object.values(picks).filter(v => v && v.id && !remote.has(v.id));
+        let up = 0, fail = '';
+        for (const v of local) { try { await db.collection('picks').doc(key(v.id)).set(v); up++; } catch (e) { fail = (e && (e.code || e.message)) || 'error'; } }
+        if (local.length) $('#store').textContent = fail ? `本地 ${local.length} 条上传失败（${fail}）` : `已上传本地 ${up} 条`;
+      }
+      ls.set(picks); if (!/上传/.test($('#store').textContent)) $('#store').textContent = '已同步保存'; nav(); progress();
+      if (!dirty) load(cur, true);
+    }, e => { clearTimeout(timer); $('#store').textContent = '同步失败，仅存本浏览器'; });
+  } catch { $('#store').textContent = '仅保存在本浏览器'; }
+})();
+let dirty = false;
+
+function progress() {
+  const n = D.filter(d => picks[d.id]).length;
+  $('#pn').textContent = `${n} / ${D.length}`; $('#pb').style.width = (n / D.length * 100) + '%';
+}
+function nav() {
+  const only = $('#todo').checked, s = $('#sel');
+  s.innerHTML = '';
+  D.forEach((d, i) => { if (only && picks[d.id] && i !== cur) return; const o = document.createElement('option'); o.value = i; o.textContent = `${picks[d.id] ? '✓' : '·'} ${i + 1}. ${d.title}`; s.appendChild(o); });
+  s.value = cur;
+}
+function tableNode(d, w, clip) {
+  const wrap = document.createElement('div');
+  wrap.className = 'vp' + (clip ? ' clip' : '');
+  wrap.style.width = d.W + 'px';
+  wrap.style.setProperty('--tb-font-size', d.fs + 'px');
+  wrap.lang = d.lang; wrap.dir = /^(ar|he|fa|ur)/.test(d.lang) ? 'rtl' : 'ltr';
+  wrap.innerHTML = d.html;
+  const t = wrap.querySelector('table');
+  if (w) {
+    const cg = document.createElement('colgroup'); cg.innerHTML = w.map(x => `<col style="width:${x}px">`).join('');
+    t.insertBefore(cg, t.firstChild);
+    t.style.tableLayout = 'fixed'; t.style.width = (w.reduce((a, b) => a + b, 0) + 1) + 'px'; t.style.maxWidth = 'none';
+  }
+  return wrap;
+}
+function load(i, keep) {
+  cur = i; const d = D[i];
+  st = picks[d.id] ? { ...fresh(), ...JSON.parse(JSON.stringify(picks[d.id])) } : fresh();
+  if (!keep) { dirty = false; window.scrollTo(0, 0); }
+  $('#title').textContent = d.title;
+  $('#cond').innerHTML = '';
+  const c = $('#cond');
+  const add = (t, b) => { const s = document.createElement(b ? 'b' : 'span'); s.textContent = t; c.appendChild(s); };
+  add(`可用宽度 `); add(`${d.W}px`, 1); add(` · 字号 ${d.fs}px · `);
+  add(d.policy === 'fit' ? '必须放进宽度内，不能横向滚动' : '允许横向滚动（放下的和滚动的都可以选）', 1);
+  add(` · ${d.cands.length} 个候选 · ${d.id}`);
+  $('#note').value = st.note || '';
+  draw();
+}
+function draw() {
+  const d = D[cur], clip = $('#clip').checked, g = $('#grid'), cols = $('#cols').value;
+  const maxW = Math.max(d.W, ...d.cands.map(c => c.tw)) + 50;
+  g.style.gridTemplateColumns = cols === 'auto' ? `repeat(auto-fill,minmax(min(100%,${Math.min(maxW, 1200)}px),1fr))` : `repeat(${cols},minmax(0,1fr))`;
+  g.innerHTML = '';
+  const saved = !!picks[d.id];
+  d.cands.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'card' + (st.best === c.name ? ' best' : st.good.includes(c.name) ? ' good' : st.bad.includes(c.name) ? ' bad' : '');
+    const h = document.createElement('div'); h.className = 'ch';
+    h.innerHTML = `<span class="letter">${L(i)}</span><span class="facts">表格 ${c.tw}×${c.th}px${c.scroll ? ' · 超出可用宽度，需要横向滚动' : ''}</span>`;
+    el.appendChild(h);
+    const sp = document.createElement('div'); sp.className = 'spec'; sp.appendChild(tableNode(d, c.w, clip)); el.appendChild(sp);
+    const a = document.createElement('div'); a.className = 'acts';
+    a.innerHTML = `<button class="b${st.best === c.name ? ' on' : ''}" data-a="best">★ 最好</button><button class="g${st.good.includes(c.name) ? ' on' : ''}" data-a="good">也不错</button><button class="x${st.bad.includes(c.name) ? ' on' : ''}" data-a="bad">不行</button>`;
+    a.addEventListener('click', e => { const b = e.target.closest('button'); if (b) mark(c.name, b.dataset.a); });
+    el.appendChild(a);
+    if (saved) {
+      const r = document.createElement('div'); r.className = 'reveal';
+      const lab = { gold: '模型评为 gold', good: '模型评为 good', acceptable: '模型评为 acceptable', bad: '模型评为 bad' }[c.label] || `模型：${c.label}`;
+      r.innerHTML = `<b></b> · 中位等级 ${c.mg} · 平均分 ${c.ms} · 被 ${c.best}/3 位评审选为最佳${c.name === d.top ? ' · <b>模型第一</b>' : ''}<br>来源：<span></span>`;
+      r.querySelector('b').textContent = lab; r.querySelector('span').textContent = c.src;
+      el.appendChild(r);
+    }
+    g.appendChild(el);
+  });
+  document.querySelectorAll('.foot [data-v]').forEach(b => b.classList.toggle('pri', st.verdict === b.dataset.v));
+  const m = $('#model'); m.innerHTML = '';
+  if (saved) {
+    const top = d.cands.findIndex(c => c.name === d.top), mine = d.cands.findIndex(c => c.name === picks[d.id].best);
+    const v = document.createElement('div'); v.className = 'verdict';
+    const sts = { gold: '有 gold 布局', contested: '有争议', unresolved: '没有布局被评为好' }[d.status];
+    v.textContent = `模型结论：${sts}，第一是 ${top >= 0 ? L(top) : '—'}。` + (mine >= 0 ? (mine === top ? '和你的首选一致。' : `你的首选是 ${L(mine)}。`) : '');
+    m.appendChild(v);
+  }
+}
+function mark(name, a) {
+  dirty = true;
+  st.good = st.good.filter(x => x !== name); st.bad = st.bad.filter(x => x !== name);
+  if (a === 'best') { st.best = st.best === name ? null : name; if (st.best) st.verdict = st.verdict === 'none' ? 'pick' : (st.verdict || 'pick'); }
+  else { if (st.best === name) st.best = null; st[a].push(name); }
+  draw();
+}
+document.querySelectorAll('.foot [data-v]').forEach(b => b.addEventListener('click', () => { dirty = true; st.verdict = st.verdict === b.dataset.v ? null : b.dataset.v; draw(); }));
+$('#note').addEventListener('input', () => { dirty = true; st.note = $('#note').value; });
+let saving = false;
+$('#save').addEventListener('click', async () => {
+  const d = D[cur];
+  if (!st.best && !st.verdict) { $('#msg').textContent = '先选一个最好的，或选"难分高下"/"都不够好"。'; return; }
+  if (saving) return; saving = true; $('#save').disabled = true;
+  const rec = { id: d.id, best: st.best, good: st.good, bad: st.bad, verdict: st.verdict || 'pick', note: st.note || '', order: d.cands.map(c => c.name), W: d.W, at: new Date().toISOString() };
+  picks[d.id] = rec; ls.set(picks); dirty = false;
+  let ok = true;
+  let err = '';
+  if (db) { try { await db.collection('picks').doc(key(d.id)).set(rec); } catch (e) { ok = false; err = (e && (e.code || e.message)) || ''; } }
+  saving = false; $('#save').disabled = false;
+  $('#msg').textContent = !db ? '已保存在本浏览器' : ok ? '已保存' : `同步失败（${err}），已存在本浏览器`;
+  progress(); nav(); draw();
+  const next = D.findIndex((x, i) => i > cur && !picks[x.id]);
+  setTimeout(() => { if (next >= 0) { load(next); nav(); } }, 900);
+});
+$('#prev').addEventListener('click', () => { if (cur > 0) { load(cur - 1); nav(); } });
+$('#skip').addEventListener('click', () => { if (cur < D.length - 1) { load(cur + 1); nav(); } });
+$('#sel').addEventListener('change', e => { load(+e.target.value); nav(); });
+$('#todo').addEventListener('change', nav);
+$('#clip').addEventListener('change', draw);
+$('#cols').addEventListener('change', draw);
+$('#export').addEventListener('click', () => {
+  const txt = JSON.stringify(Object.values(picks), null, 1);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = 'gold-picks.json'; document.body.appendChild(a); a.click(); a.remove();
+  try { navigator.clipboard.writeText(txt).catch(() => {}); } catch {}
+  $('#msg').textContent = `已导出 ${Object.keys(picks).length} 条（下载 gold-picks.json，并已复制到剪贴板）`;
+});
+progress(); nav(); load(Math.max(0, D.findIndex(d => !picks[d.id])));
+</script>
